@@ -1,0 +1,43 @@
+name: PluseWorks AI CI
+
+on: 
+  push:
+      branches:
+          - main
+          - develop
+
+  pull_request:
+    branches:
+        -main
+        -develop
+permissions:
+  contents: read
+
+job:
+   backend-teste:
+    - name: Backend Jest Tests
+
+      runs-on: ubuntu-latest
+
+      steps:
+          
+        - name: Checkout repository
+          user: actions/checkout@v4
+
+        - name: Setup Node.js
+          user: actions/setup-node@v4
+          with:
+              node-version: 24
+              cache: npm
+
+        - name: Install dependencies
+          run: npm ci
+
+        - name: Create test environment
+          run: touch .env.test
+
+        - name: Run Jest tests
+          run: npm test
+          env:
+            MONGODB_URI: ${{ secrets.MONGODB_URI }}
+            JWT_ECRET: ${{ secrets.JWT_SECRET }}
